@@ -4,7 +4,7 @@ services:
     name: mdia-api
     runtime: python
     plan: free
-    # Add `region:` to match the Neon database (oregon is the default); it can't be changed later.
+    region: singapore # next to the Neon database; Render can't change it later
     rootDir: backend
     buildCommand: uv sync --frozen --no-dev
     # Migrations run at start because free instances have no pre-deploy step.
