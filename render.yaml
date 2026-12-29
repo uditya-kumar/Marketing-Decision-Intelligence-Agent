@@ -1,0 +1,28 @@
+# Render Blueprint for the API. The frontend is hosted on Vercel (frontend/vercel.json).
+services:
+  - type: web
+    name: mdia-api
+    runtime: python
+    plan: free
+    # Add `region:` to match the Neon database (oregon is the default); it can't be changed later.
+    rootDir: backend
+    buildCommand: uv sync --frozen --no-dev
+    # Migrations run at start because free instances have no pre-deploy step.
+    startCommand: >-
+      uv run --no-dev alembic upgrade head &&
+      uv run --no-dev uvicorn mdia.main:app --host 0.0.0.0 --port $PORT
+    # No healthCheckPath: /health queries the database and would keep Neon from sleeping.
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: APP_ENV
+        value: prod
+      - key: LLM_PROVIDER
+        value: google_genai
+      # sync: false means Render asks for the value; nothing secret lives in the repo.
+      - key: DATABASE_URL
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
